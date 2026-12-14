@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="TEDDY-TECH UPTIME MONITOR - monitor your websites every minute.">
+  <title>TEDDY-TECH UPTIME MONITOR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand-mark">T<span>+</span></div>
+      <div class="eyebrow">ALWAYS ON. ALWAYS WATCHING.</div>
+      <h1>TEDDY-TECH<br><span>UPTIME MONITOR</span></h1>
+      <p class="muted auth-copy">Keep an eye on every website. Minute-by-minute monitoring, clear history, no guesswork.</p>
+      <div class="auth-tabs"><button class="tab active" data-auth-tab="login">Sign in</button><button class="tab" data-auth-tab="register">Create account</button></div>
+      <form id="loginForm" class="auth-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+        <button class="btn btn-primary full" type="submit">Sign in <span>→</span></button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>Your name<input name="name" autocomplete="name" placeholder="Your name" minlength="2" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required></label>
+        <button class="btn btn-primary full" type="submit">Create free account <span>→</span></button>
+      </form>
+      <div id="authError" class="notice error hidden"></div>
+      <p class="auth-foot">Secure account access <span>•</span> MongoDB-backed history</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="side-brand" href="#"><span class="brand-mark small">T<span>+</span></span><span><b>TEDDY-TECH</b><small>UPTIME MONITOR</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-link active" data-page="overview"><i>◫</i> Overview</button>
+      <button class="nav-link" data-page="websites"><i>◎</i> My websites</button>
+      <button class="nav-link admin-only hidden" data-page="admin"><i>⌘</i> Admin console</button>
+      <div class="sidebar-bottom">
+        <div class="ping-indicator"><span class="pulse"></span><span><b>Monitoring active</b><small>Checks every 60 seconds</small></span></div>
+        <div class="profile"><div class="avatar" id="avatar">T</div><div class="profile-meta"><b id="profileName">Account</b><small id="profileEmail"></small></div><button id="logoutBtn" class="icon-btn" title="Sign out">↗</button></div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
+        <div><div class="crumb">MONITORING / <b id="pageCrumb">OVERVIEW</b></div><h2 id="pageTitle">Overview</h2></div>
+        <div class="top-actions"><span class="live-pill"><span class="pulse"></span> LIVE MONITORING</span><button id="addWebsiteTop" class="btn btn-primary">＋ Add website</button></div>
+      </header>
+      <div class="content">
+        <section id="overviewPage" class="page">
+          <div class="welcome-row"><div><div class="eyebrow">YOUR MONITORING AT A GLANCE</div><h1>Good to see you, <span id="welcomeName">there</span>.</h1><p class="muted">Here’s the latest health check across your websites.</p></div><div class="refresh-note"><span class="pulse"></span> Refreshes automatically</div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total websites</span><span class="stat-icon">◎</span></div><strong id="statTotal">0</strong><small>Registered monitors</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Online</span><span class="stat-icon green">↗</span></div><strong id="statOnline">0</strong><small class="good-text">Responding normally</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Offline</span><span class="stat-icon red">↘</span></div><strong id="statOffline">0</strong><small class="bad-text">Need your attention</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Ping checks · 24h</span><span class="stat-icon">◷</span></div><strong id="statChecks">0</strong><small>Recorded checks</small></article>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">LIVE STATUS</div><h3>Website monitors</h3></div><button class="text-btn" data-goto="websites">View all →</button></div>
+          <div id="overviewMonitors" class="monitor-grid"></div>
+          <div id="emptyOverview" class="empty-state hidden"><div class="empty-icon">⌁</div><h3>Your monitoring starts here</h3><p>Add your first website and TEDDY-TECH will check it every minute.</p><button class="btn btn-primary" data-add>＋ Add your first website</button></div>
+        </section>
+
+        <section id="websitesPage" class="page hidden">
+          <div class="section-heading page-heading"><div><div class="eyebrow">YOUR URL COLLECTION</div><h3>All websites</h3><p class="muted">Manage the websites you want to keep online.</p></div><button class="btn btn-primary" data-add>＋ Add website</button></div>
+          <div class="toolbar"><div class="search-box">⌕ <input id="monitorSearch" placeholder="Search websites or URLs..."></div><span id="monitorCount" class="muted small-text">0 websites</span></div>
+          <div id="allMonitors" class="monitor-list"></div>
+          <div id="emptyWebsites" class="empty-state hidden"><div class="empty-icon">◎</div><h3>No websites added yet</h3><p>Add a URL to start collecting uptime history.</p><button class="btn btn-primary" data-add>＋ Add website</button></div>
+        </section>
+
+        <section id="detailPage" class="page hidden">
+          <button class="back-btn" id="backToWebsites">← Back to websites</button>
+          <div id="detailHeader" class="detail-header"></div>
+          <div class="stats-grid detail-stats">
+            <article class="stat-card"><div class="stat-top"><span>Uptime · 24h</span><span class="stat-icon green">％</span></div><strong id="detailUptime">—</strong><small>Based on recorded checks</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Average response</span><span class="stat-icon">◷</span></div><strong id="detailResponse">—</strong><small>Last 24 hours</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Total checks</span><span class="stat-icon">⌁</span></div><strong id="detailChecks">0</strong><small>All recorded history</small></article>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">CHECK-BY-CHECK RECORD</div><h3>Ping history</h3></div><span class="muted small-text">Newest first</span></div>
+          <div class="history-panel"><div class="history-head"><span>RESULT</span><span>HTTP STATUS</span><span>RESPONSE TIME</span><span>CHECKED AT</span></div><div id="historyRows"></div><div class="history-pagination"><button id="historyPrev" class="btn btn-quiet">← Previous</button><span id="historyPageLabel" class="muted small-text"></span><button id="historyNext" class="btn btn-quiet">Next →</button></div></div>
+        </section>
+
+        <section id="adminPage" class="page hidden">
+          <div class="welcome-row"><div><div class="eyebrow">CONTROL ROOM</div><h1>Admin console</h1><p class="muted">Platform-wide users, monitors and check activity.</p></div><span class="admin-tag">⌘ ADMIN ACCESS</span></div>
+          <div class="stats-grid admin-stats"><article class="stat-card"><div class="stat-top"><span>Users</span><span class="stat-icon">♙</span></div><strong id="adminUsers">0</strong><small>Registered accounts</small></article><article class="stat-card"><div class="stat-top"><span>Websites</span><span class="stat-icon">◎</span></div><strong id="adminMonitors">0</strong><small>All user monitors</small></article><article class="stat-card"><div class="stat-top"><span>Online</span><span class="stat-icon green">↗</span></div><strong id="adminOnline">0</strong><small>Currently enabled and up</small></article><article class="stat-card"><div class="stat-top"><span>Ping records</span><span class="stat-icon">◷</span></div><strong id="adminPings">0</strong><small>Stored in MongoDB</small></article></div>
+          <div class="section-heading"><div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h3>Users</h3></div></div>
+          <div class="table-panel"><div class="table-head"><span>USER</span><span>ROLE</span><span>STATUS</span><span>JOINED</span><span>ACTION</span></div><div id="adminUserRows"></div></div>
+          <div class="section-heading admin-monitor-heading"><div><div class="eyebrow">PLATFORM INVENTORY</div><h3>All monitored websites</h3></div></div>
+          <div id="adminMonitorRows" class="monitor-list"></div>
+        </section>
+      </div>
+      <footer class="footer"><span>© <span id="year"></span> TEDDY-TECH UPTIME MONITOR</span><span>BUILT FOR RELIABILITY <b>✳</b></span></footer>
+    </section>
+  </div>
+
+  <div id="modal" class="modal-backdrop hidden"><section class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">NEW MONITOR</div><h2>Add a website</h2><p class="muted">We’ll send a lightweight request to this URL every 60 seconds.</p><form id="addForm"><label>Website name<input name="name" placeholder="My portfolio" maxlength="100" required></label><label>Website URL<input name="url" type="url" placeholder="https://example.com" required></label><div class="form-hint">Only public HTTP and HTTPS websites are accepted. Private network addresses are blocked.</div><div id="addError" class="notice error hidden"></div><div class="modal-actions"><button type="button" id="cancelModal" class="btn btn-quiet">Cancel</button><button class="btn btn-primary" type="submit">Add monitor →</button></div></form></section></div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
