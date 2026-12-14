@@ -30,7 +30,7 @@ Multi-user website uptime monitoring with MongoDB Atlas, user accounts, an admin
 
 ## Deploy on Vercel Hobby
 
-1. Extract this ZIP and push the contents to a GitHub repository. The repository root must contain `vercel.json`, `api/`, `src/`, `public/` and `package.json`.
+1. Extract this ZIP and push the contents to a GitHub repository. The repository root must contain `vercel.json`, `api/`, `src/`, `public/` and `package.json`. Do not add a catch-all rewrite to `/index.html`: it can send POST requests for `/api/auth/login` and `/api/auth/register` to the static page, producing HTTP 405. API requests are handled by `api/[...route].js`; Vercel serves `public/` assets separately.
 2. Import the repository into Vercel. Use the project root (no nested root directory).
 3. In Vercel → Settings → Environment Variables, add the variables below for Production (and Preview if needed).
 4. Redeploy after adding or changing environment variables.
