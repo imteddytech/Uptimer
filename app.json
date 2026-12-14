@@ -1,0 +1,18 @@
+{
+  "name": "Uptimer",
+  "description": "A simple app to ping one or more apps on pletforms like render every 10 minutes to keep them from sleeping, with a live status dashboard",
+  "env": {
+    "RENDER_APP_URL": {
+      "description": "Comma-separated list of URLs to ping (e.g. https://app1.onrender.com,https://app2.onrender.com)",
+      "required": true
+    },
+    "PING_INTERVAL_MINUTES": {
+      "description": "Minutes between pings (default 10)",
+      "required": false,
+      "value": "10"
+    }
+  },
+  "scripts": {
+    "postdeploy": "echo Deployment successful"
+  }
+}

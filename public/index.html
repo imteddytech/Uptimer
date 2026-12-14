@@ -1,108 +1,275 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07110d">
-  <meta name="description" content="TEDDY-TECH UPTIME MONITOR - monitor your websites every minute.">
-  <title>TEDDY-TECH UPTIME MONITOR</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<title>Uptimer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #edf1ee;
+    --panel: #f8faf8;
+    --ink: #11302a;
+    --muted: #5b7069;
+    --line: #cbd6d0;
+    --track: #d9e2dd;
+    --signal: #2347f5;
+    --up: #1e8e5a;
+    --down: #c2255c;
+    --idle: #aab9b2;
+    --font: "Familjen Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+  }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+  h1 { margin: 0 0 28px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* Countdown */
+  .clock { position: sticky; top: 32px; }
+  .ring { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .track { stroke: var(--track); }
+  .ring .progress {
+    stroke: var(--signal);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .ring.busy .progress { stroke: var(--up); }
+  .readout {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .readout .label { color: var(--muted); font-size: 15px; margin-bottom: 4px; }
+  .readout .time { font-size: clamp(56px, 12vw, 76px); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .clock .meta { margin: 24px 0 0; color: var(--muted); max-width: 30ch; }
+
+  /* Sites */
+  .sites-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .sites-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .summary { color: var(--muted); font-size: 15px; }
+  ul.sites { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .site {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    column-gap: 14px;
+    row-gap: 10px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--idle); }
+  .site.up .dot { background: var(--up); }
+  .site.down .dot { background: var(--down); }
+  .name { font-weight: 600; font-size: 18px; overflow-wrap: anywhere; }
+  .result { text-align: right; font-weight: 600; }
+  .site.up .result { color: var(--up); }
+  .site.down .result { color: var(--down); }
+  .site.idle .result { color: var(--muted); font-weight: 500; }
+  .sub { grid-column: 2 / 4; display: flex; justify-content: space-between; gap: 16px; align-items: center; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+  .bars { display: flex; gap: 3px; align-items: center; }
+  .bars i { display: block; width: 6px; height: 18px; border-radius: 2px; background: var(--track); }
+  .bars i.ok { background: var(--up); }
+  .bars i.bad { background: var(--down); }
+
+  .empty { padding: 28px 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .empty code { background: var(--panel); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+  .offline { display: none; margin-top: 16px; color: var(--down); font-size: 14px; }
+  .offline.show { display: block; }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; gap: 36px; padding-top: 28px; }
+    .clock { position: static; }
+    .ring { margin: 0 auto; }
+    .clock .meta { max-width: none; text-align: center; }
+    h1 { text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring .progress { transition: none; }
+  }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+</style>
 </head>
 <body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <main id="authView" class="auth-wrap">
-    <section class="auth-card">
-      <div class="brand-mark">T<span>+</span></div>
-      <div class="eyebrow">ALWAYS ON. ALWAYS WATCHING.</div>
-      <h1>TEDDY-TECH<br><span>UPTIME MONITOR</span></h1>
-      <p class="muted auth-copy">Keep an eye on every website. Minute-by-minute monitoring, clear history, no guesswork.</p>
-      <div class="auth-tabs"><button class="tab active" data-auth-tab="login">Sign in</button><button class="tab" data-auth-tab="register">Create account</button></div>
-      <form id="loginForm" class="auth-form">
-        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
-        <button class="btn btn-primary full" type="submit">Sign in <span>→</span></button>
-      </form>
-      <form id="registerForm" class="auth-form hidden">
-        <label>Your name<input name="name" autocomplete="name" placeholder="Your name" minlength="2" required></label>
-        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required></label>
-        <button class="btn btn-primary full" type="submit">Create free account <span>→</span></button>
-      </form>
-      <div id="authError" class="notice error hidden"></div>
-      <p class="auth-foot">Secure account access <span>•</span> MongoDB-backed history</p>
-    </section>
-  </main>
-
-  <div id="appView" class="app-shell hidden">
-    <aside class="sidebar" id="sidebar">
-      <a class="side-brand" href="#"><span class="brand-mark small">T<span>+</span></span><span><b>TEDDY-TECH</b><small>UPTIME MONITOR</small></span></a>
-      <div class="side-label">WORKSPACE</div>
-      <button class="nav-link active" data-page="overview"><i>◫</i> Overview</button>
-      <button class="nav-link" data-page="websites"><i>◎</i> My websites</button>
-      <button class="nav-link admin-only hidden" data-page="admin"><i>⌘</i> Admin console</button>
-      <div class="sidebar-bottom">
-        <div class="ping-indicator"><span class="pulse"></span><span><b>Monitoring active</b><small>Checks every 60 seconds</small></span></div>
-        <div class="profile"><div class="avatar" id="avatar">T</div><div class="profile-meta"><b id="profileName">Account</b><small id="profileEmail"></small></div><button id="logoutBtn" class="icon-btn" title="Sign out">↗</button></div>
+<main>
+  <section class="clock" aria-label="Countdown to next ping">
+    <h1>Uptimer</h1>
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="90"></circle>
+        <circle class="progress" id="progress" cx="100" cy="100" r="90"></circle>
+      </svg>
+      <div class="readout">
+        <div class="label" id="label">Next ping in</div>
+        <div class="time" id="time" role="timer" aria-live="off">--:--</div>
       </div>
-    </aside>
+    </div>
+    <p class="meta" id="meta">Connecting to the pinger…</p>
+    <p class="offline" id="offline">Can't reach the pinger. Retrying…</p>
+  </section>
 
-    <section class="main-area">
-      <header class="topbar">
-        <button id="menuBtn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
-        <div><div class="crumb">MONITORING / <b id="pageCrumb">OVERVIEW</b></div><h2 id="pageTitle">Overview</h2></div>
-        <div class="top-actions"><span class="live-pill"><span class="pulse"></span> LIVE MONITORING</span><button id="addWebsiteTop" class="btn btn-primary">＋ Add website</button></div>
-      </header>
-      <div class="content">
-        <section id="overviewPage" class="page">
-          <div class="welcome-row"><div><div class="eyebrow">YOUR MONITORING AT A GLANCE</div><h1>Good to see you, <span id="welcomeName">there</span>.</h1><p class="muted">Here’s the latest health check across your websites.</p></div><div class="refresh-note"><span class="pulse"></span> Refreshes automatically</div></div>
-          <div class="stats-grid">
-            <article class="stat-card"><div class="stat-top"><span>Total websites</span><span class="stat-icon">◎</span></div><strong id="statTotal">0</strong><small>Registered monitors</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Online</span><span class="stat-icon green">↗</span></div><strong id="statOnline">0</strong><small class="good-text">Responding normally</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Offline</span><span class="stat-icon red">↘</span></div><strong id="statOffline">0</strong><small class="bad-text">Need your attention</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Ping checks · 24h</span><span class="stat-icon">◷</span></div><strong id="statChecks">0</strong><small>Recorded checks</small></article>
-          </div>
-          <div class="section-heading"><div><div class="eyebrow">LIVE STATUS</div><h3>Website monitors</h3></div><button class="text-btn" data-goto="websites">View all →</button></div>
-          <div id="overviewMonitors" class="monitor-grid"></div>
-          <div id="emptyOverview" class="empty-state hidden"><div class="empty-icon">⌁</div><h3>Your monitoring starts here</h3><p>Add your first website and TEDDY-TECH will check it every minute.</p><button class="btn btn-primary" data-add>＋ Add your first website</button></div>
-        </section>
+  <section aria-label="Pinged websites">
+    <div class="sites-head">
+      <h2>Pinged websites</h2>
+      <span class="summary" id="summary"></span>
+    </div>
+    <ul class="sites" id="sites"></ul>
+  </section>
+</main>
 
-        <section id="websitesPage" class="page hidden">
-          <div class="section-heading page-heading"><div><div class="eyebrow">YOUR URL COLLECTION</div><h3>All websites</h3><p class="muted">Manage the websites you want to keep online.</p></div><button class="btn btn-primary" data-add>＋ Add website</button></div>
-          <div class="toolbar"><div class="search-box">⌕ <input id="monitorSearch" placeholder="Search websites or URLs..."></div><span id="monitorCount" class="muted small-text">0 websites</span></div>
-          <div id="allMonitors" class="monitor-list"></div>
-          <div id="emptyWebsites" class="empty-state hidden"><div class="empty-icon">◎</div><h3>No websites added yet</h3><p>Add a URL to start collecting uptime history.</p><button class="btn btn-primary" data-add>＋ Add website</button></div>
-        </section>
+<script>
+(function () {
+  var CIRC = 2 * Math.PI * 90;
+  var progress = document.getElementById('progress');
+  progress.style.strokeDasharray = CIRC;
+  progress.style.strokeDashoffset = 0;
 
-        <section id="detailPage" class="page hidden">
-          <button class="back-btn" id="backToWebsites">← Back to websites</button>
-          <div id="detailHeader" class="detail-header"></div>
-          <div class="stats-grid detail-stats">
-            <article class="stat-card"><div class="stat-top"><span>Uptime · 24h</span><span class="stat-icon green">％</span></div><strong id="detailUptime">—</strong><small>Based on recorded checks</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Average response</span><span class="stat-icon">◷</span></div><strong id="detailResponse">—</strong><small>Last 24 hours</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Total checks</span><span class="stat-icon">⌁</span></div><strong id="detailChecks">0</strong><small>All recorded history</small></article>
-          </div>
-          <div class="section-heading"><div><div class="eyebrow">CHECK-BY-CHECK RECORD</div><h3>Ping history</h3></div><span class="muted small-text">Newest first</span></div>
-          <div class="history-panel"><div class="history-head"><span>RESULT</span><span>HTTP STATUS</span><span>RESPONSE TIME</span><span>CHECKED AT</span></div><div id="historyRows"></div><div class="history-pagination"><button id="historyPrev" class="btn btn-quiet">← Previous</button><span id="historyPageLabel" class="muted small-text"></span><button id="historyNext" class="btn btn-quiet">Next →</button></div></div>
-        </section>
+  var ringEl = document.getElementById('ring');
+  var labelEl = document.getElementById('label');
+  var timeEl = document.getElementById('time');
+  var metaEl = document.getElementById('meta');
+  var sitesEl = document.getElementById('sites');
+  var summaryEl = document.getElementById('summary');
+  var offlineEl = document.getElementById('offline');
 
-        <section id="adminPage" class="page hidden">
-          <div class="welcome-row"><div><div class="eyebrow">CONTROL ROOM</div><h1>Admin console</h1><p class="muted">Platform-wide users, monitors and check activity.</p></div><span class="admin-tag">⌘ ADMIN ACCESS</span></div>
-          <div class="stats-grid admin-stats"><article class="stat-card"><div class="stat-top"><span>Users</span><span class="stat-icon">♙</span></div><strong id="adminUsers">0</strong><small>Registered accounts</small></article><article class="stat-card"><div class="stat-top"><span>Websites</span><span class="stat-icon">◎</span></div><strong id="adminMonitors">0</strong><small>All user monitors</small></article><article class="stat-card"><div class="stat-top"><span>Online</span><span class="stat-icon green">↗</span></div><strong id="adminOnline">0</strong><small>Currently enabled and up</small></article><article class="stat-card"><div class="stat-top"><span>Ping records</span><span class="stat-icon">◷</span></div><strong id="adminPings">0</strong><small>Stored in MongoDB</small></article></div>
-          <div class="section-heading"><div><div class="eyebrow">ACCOUNT MANAGEMENT</div><h3>Users</h3></div></div>
-          <div class="table-panel"><div class="table-head"><span>USER</span><span>ROLE</span><span>STATUS</span><span>JOINED</span><span>ACTION</span></div><div id="adminUserRows"></div></div>
-          <div class="section-heading admin-monitor-heading"><div><div class="eyebrow">PLATFORM INVENTORY</div><h3>All monitored websites</h3></div></div>
-          <div id="adminMonitorRows" class="monitor-list"></div>
-        </section>
-      </div>
-      <footer class="footer"><span>© <span id="year"></span> TEDDY-TECH UPTIME MONITOR</span><span>BUILT FOR RELIABILITY <b>✳</b></span></footer>
-    </section>
-  </div>
+  var state = null;
+  var offset = 0;       // server clock minus browser clock
+  var lastFetch = 0;
 
-  <div id="modal" class="modal-backdrop hidden"><section class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="eyebrow">NEW MONITOR</div><h2>Add a website</h2><p class="muted">We’ll send a lightweight request to this URL every 60 seconds.</p><form id="addForm"><label>Website name<input name="name" placeholder="My portfolio" maxlength="100" required></label><label>Website URL<input name="url" type="url" placeholder="https://example.com" required></label><div class="form-hint">Only public HTTP and HTTPS websites are accepted. Private network addresses are blocked.</div><div id="addError" class="notice error hidden"></div><div class="modal-actions"><button type="button" id="cancelModal" class="btn btn-quiet">Cancel</button><button class="btn btn-primary" type="submit">Add monitor →</button></div></form></section></div>
-  <div id="toast" class="toast hidden"></div>
-  <script src="/app.js" defer></script>
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function ago(ts, now) {
+    var s = Math.max(0, Math.round((now - ts) / 1000));
+    if (s < 5) return 'just now';
+    if (s < 60) return s + 's ago';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    var h = Math.floor(m / 60);
+    return h + (h === 1 ? ' hour ago' : ' hours ago');
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderSites(now) {
+    sitesEl.textContent = '';
+    if (!state.sites.length) {
+      var li = el('li', 'empty');
+      li.appendChild(document.createTextNode('No websites to ping yet. Set '));
+      li.appendChild(el('code', null, 'RENDER_APP_URL'));
+      li.appendChild(document.createTextNode(' to a comma-separated list of URLs and restart.'));
+      sitesEl.appendChild(li);
+      summaryEl.textContent = '';
+      return;
+    }
+
+    var up = 0, checked = 0;
+    state.sites.forEach(function (s) {
+      var cls = s.checkedAt == null ? 'idle' : (s.ok ? 'up' : 'down');
+      if (s.checkedAt != null) { checked++; if (s.ok) up++; }
+
+      var li = el('li', 'site ' + cls);
+      li.appendChild(el('span', 'dot'));
+      li.appendChild(el('div', 'name', s.name));
+
+      var result;
+      if (s.checkedAt == null) result = 'Waiting for first ping';
+      else if (s.ok) result = 'Up, ' + s.status + ', ' + s.ms + ' ms';
+      else result = s.status ? 'Down, ' + s.status : 'Down, ' + s.error;
+      li.appendChild(el('div', 'result', result));
+
+      var sub = el('div', 'sub');
+      sub.appendChild(el('span', null, s.checkedAt == null ? 'Pinging starts shortly' : 'Last pinged ' + ago(s.checkedAt, now)));
+      var bars = el('div', 'bars');
+      bars.setAttribute('aria-label', 'Last ' + s.history.length + ' pings');
+      var pad24 = Math.max(0, 24 - s.history.length);
+      for (var i = 0; i < pad24; i++) bars.appendChild(el('i'));
+      s.history.forEach(function (h) { bars.appendChild(el('i', h.ok ? 'ok' : 'bad')); });
+      sub.appendChild(bars);
+      li.appendChild(sub);
+      sitesEl.appendChild(li);
+    });
+
+    summaryEl.textContent = checked ? up + ' of ' + checked + ' up' : '';
+  }
+
+  function renderClock(now) {
+    var mins = Math.round(state.intervalMs / 60000);
+    var remaining = Math.max(0, state.nextPingAt - now);
+
+    if (state.pinging) {
+      ringEl.classList.add('busy');
+      labelEl.textContent = 'Pinging now';
+      timeEl.textContent = '…';
+      progress.style.strokeDashoffset = CIRC;
+    } else {
+      ringEl.classList.remove('busy');
+      labelEl.textContent = 'Next ping in';
+      var total = Math.ceil(remaining / 1000);
+      timeEl.textContent = pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+      progress.style.strokeDashoffset = CIRC * (1 - Math.min(1, remaining / state.intervalMs));
+    }
+
+    var n = state.sites.length;
+    metaEl.textContent = 'Pings every ' + mins + (mins === 1 ? ' minute' : ' minutes') +
+      '. Watching ' + n + (n === 1 ? ' website.' : ' websites.');
+  }
+
+  function load() {
+    lastFetch = Date.now();
+    fetch('/api/status', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        offset = data.serverTime - Date.now();
+        state = data;
+        offlineEl.classList.remove('show');
+        paint();
+      })
+      .catch(function () { offlineEl.classList.add('show'); });
+  }
+
+  function paint() {
+    if (!state) return;
+    var now = Date.now() + offset;
+    renderClock(now);
+    renderSites(now);
+  }
+
+  setInterval(function () {
+    paint();
+    if (!state) { if (Date.now() - lastFetch > 3000) load(); return; }
+    var now = Date.now() + offset;
+    var due = state.pinging || state.nextPingAt - now <= 0;
+    var wait = due ? 2000 : 20000;
+    if (Date.now() - lastFetch > wait) load();
+  }, 1000);
+
+  load();
+})();
+</script>
 </body>
 </html>
